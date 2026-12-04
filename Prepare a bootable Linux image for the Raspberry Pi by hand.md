@@ -281,6 +281,7 @@ $ sudo tee /mnt/etc/network/interfaces.d/end0 <<EOF
 allow-hotplug end0
 iface end0 inet dhcp
 EOF
+```
 
 ## Unmount and remove media
 
