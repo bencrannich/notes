@@ -292,5 +292,5 @@ $ sudo umount /mnt
 
 If the second command results in `target is busy`, check via `mount | grep /mnt` that other filesystems
 haven't been mounted (such as `sysfs` or `procfs`) and unmount them if so, then try again. Otherwise, use
-`fuser -m /mnt` to find the processes responsbile.
+`fuser -m /mnt` to find the processes responsible.
 
