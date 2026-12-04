@@ -115,7 +115,6 @@ Suites: trixie-security
 Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 EOF
-# apt update
 # cat >/etc/apt/sources.list.d/raspberrypi.sources <<EOF
 Types: deb
 URIs: http://archive.raspberrypi.org/debian/
