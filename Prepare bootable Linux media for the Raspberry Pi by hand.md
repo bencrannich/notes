@@ -238,10 +238,18 @@ and the EEPROM updater.
 
 ```
 $ sudo chroot /mnt
-# apt install -y ifupdown raspi-config raspi-firmware raspi-utils raspinfo linux-image-rpi-2272 linux-image-rpi-v8 sudo zsh
+# apt install -y ifupdown raspi-config raspi-firmware raspi-utils raspinfo rpi-eeprom rpi-update linux-image-rpi-2272 linux-image-rpi-v8 sudo zsh
 ...
 # exit
 ```
+
+For `arm64`: `linux-image-rpi-v8` targets the Raspberry Pi 3, 3+, CM3, CM3+, Pi 4, 400, CM4, and Pi Zero 2; `linux-image-rpi-2272` targets the Pi 5, 500, and CM5.
+
+For `armhf` (using a 32-bit userland), the images are `linux-image-rpi-v6` (Pi 1, CM1, and Pi Zero), and `linux-image-rpi-v7` (Pi 2, as well as the Pi 3, 3+, CM3, and CM3+ in 32-bit mode).
+
+Previously, 32-bit kernels (prior to Linux 6.18) were available for the Pi 4/400/CM4, but this is no longer the case.
+
+If you know you're always going to use the image with one particular model, feel free to install only the relevant kernel image. Having multiple kernel variants installed slows down updates if you have any kernel modules that need to be built from source (such as ZFS).
 
 ## Update `/etc/fstab`, check `/boot/firmware/config.txt` and `/boot/firmware/cmdline.txt`
 
@@ -262,6 +270,69 @@ EOF
 ```
 
 Note that `XXXXXXXXXX` and `BBBBBBBBBB` should be replaced with the actual `PARTUUID` as reported by `blkid`
+
+If `/mnt/boot/firmware/config.txt` doesn't exist, create it with:—
+
+```
+$ sudo tee /mnt/boot/firmware/config.txt <<EOF
+# For more options and information see
+# http://rptl.io/configtxt
+# Some settings may impact device functionality. See link above for details
+
+# Uncomment some or all of these to enable the optional hardware interfaces
+#dtparam=i2c_arm=on
+#dtparam=i2s=on
+#dtparam=spi=on
+
+# Enable audio (loads snd_bcm2835)
+dtparam=audio=on
+
+# Additional overlays and parameters are documented
+# /boot/firmware/overlays/README
+
+# Automatically load overlays for detected cameras
+camera_auto_detect=1
+
+# Automatically load overlays for detected DSI displays
+display_auto_detect=1
+
+# Automatically load initramfs files, if found
+auto_initramfs=1
+
+# Enable DRM VC4 V3D driver
+###dtoverlay=vc4-kms-v3d
+max_framebuffers=2
+
+# Don't have the firmware create an initial video= setting in cmdline.txt.
+# Use the kernel's default instead.
+disable_fw_kms_setup=1
+
+# Disable compensation for displays with overscan
+disable_overscan=1
+
+# Run as fast as firmware / board allows
+arm_boost=1
+
+# PAL composite output
+sdtv=2
+
+[cm4]
+# Enable host mode on the 2711 built-in XHCI USB controller.
+# This line should be removed if the legacy DWC2 controller is required
+# (e.g. for USB device mode) or if USB support is not required.
+otg_mode=1
+
+[cm5]
+dtoverlay=dwc2,dr_mode=host
+
+[all]
+
+sdtv_mode=2
+enable_tvout=1
+EOF
+```
+
+(The above is taken from a standard Raspberry Pi OS image; adjust configuration options to suit).
 
 ## Create a user account
 
